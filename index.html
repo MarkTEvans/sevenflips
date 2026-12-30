@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bank or Bust: family scorekeeper</title>
+<meta name="description" content="Unofficial scorekeeper for Flip 7 and Flip 7: With a Vengeance.">
+<meta name="theme-color" content="#0f6b4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{--bg:#edf2f0;--panel:#fff;--ink:#14231f;--dim:#566a64;--line:#cbd7d3;--acc:#0f6b4f;--soft:#dcebe5;--on:#fff;--bad:#b3261e;color-scheme:light dark}
+[data-ver=veng]{--acc:#8a2a5b;--soft:#f2dfe8}
+@media(prefers-color-scheme:dark){
+:root{--bg:#101917;--panel:#1a2623;--ink:#e8f0ed;--dim:#9db0aa;--line:#33443f;--acc:#5cc9a3;--soft:#213a32;--on:#08150f;--bad:#ff8a80}
+[data-ver=veng]{--acc:#ee94bd;--soft:#40263a}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 ui-rounded,"SF Pro Rounded",system-ui,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:620px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+h1{font-size:30px;line-height:1.1;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:17px;margin:26px 0 10px}
+p{margin:0}.dim{color:var(--dim);font-size:14px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:12px;min-height:46px;padding:8px 14px;font-weight:600;touch-action:manipulation}
+button:disabled{opacity:.38;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.go{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.bad{color:var(--bad)}
+.row{display:flex;gap:8px;align-items:center}.grow{flex:1;min-width:0}
+.vers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.vers button{text-align:left;padding:14px;border-width:2px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:128px}
+.vers b{font-size:19px;line-height:1.15}.vers span{font-weight:400;font-size:14px;color:var(--dim)}
+.vers [aria-checked=true]{border-color:var(--acc);background:var(--soft)}
+input[type=text],input[type=number]{width:100%;min-height:46px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 12px}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 0}
+.check input{width:24px;height:24px;margin:0;accent-color:var(--acc);flex:none}
+.sq{width:46px;padding:0;flex:none}
+.plist .row{margin-bottom:8px}
+.bar{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar>div{max-width:588px;margin:auto;display:flex;gap:8px}.bar .go{flex:1}
+.player{display:grid;grid-template-columns:1fr auto auto;gap:2px 14px;align-items:center;width:100%;text-align:left;margin-bottom:8px;padding:12px 14px}
+.player .nm{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player .tot{font-size:27px;font-weight:800;font-variant-numeric:tabular-nums;min-width:56px;text-align:right}
+.player .rs{font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums}
+.player .rs.in{color:var(--acc)}.player .rs.bad{color:var(--bad)}
+.track{grid-column:1/-1;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.track i{display:block;height:100%;background:var(--acc)}
+.tag{font-size:12px;font-weight:600;color:var(--dim);margin-left:6px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:4px 8px;text-align:right;white-space:nowrap;font-size:14px}
+th:first-child,td:first-child{text-align:left;color:var(--dim)}
+td button{border:0;background:none;min-height:40px;min-width:40px;padding:4px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+dialog{border:0;padding:0;background:var(--panel);color:var(--ink);width:100%;max-width:620px;max-height:94dvh;margin:auto auto 0;border-radius:20px 20px 0 0;overflow:auto}
+dialog::backdrop{background:#0009}
+.sheet{padding:18px 16px 0}#ask .sheet{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0;font-size:22px;overflow-wrap:anywhere}
+.big{font-size:42px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--acc)}
+.sum{min-height:40px;margin:4px 0 10px}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.nums button,.mods button{padding:0;min-height:0;position:relative;overflow:hidden;background:#fbfdfb;border:2px solid hsl(var(--h) 35% 72%);color:#14231f}
+.nums button{aspect-ratio:60/66}.mods button{aspect-ratio:1}
+.nums svg,.mods svg{display:block;width:100%;height:100%}
+.art{fill:hsl(var(--h) 62% 58%);stroke:#fbfdfb;stroke-width:1.2}
+.core{fill:#fff;stroke:hsl(var(--h) 45% 40%);stroke-width:1.5}
+.nums text,.mods text{fill:#14231f;font-weight:800;text-anchor:middle;dominant-baseline:central}
+.eye{fill:#fff;stroke:#14231f;stroke-width:.8}.pupil,.mouth{fill:#1d1424}
+.stalk{fill:none;stroke:hsl(var(--h) 45% 40%);stroke-width:2.5}
+.nums .say{fill:#fff}
+.nums [aria-pressed=true],.mods [aria-pressed=true]{background:hsl(var(--h) 55% 28%)!important;border-color:var(--ink)!important;box-shadow:0 0 0 2px var(--ink)}
+[aria-pressed=true] .art{fill:hsl(var(--h) 85% 76%);stroke:hsl(var(--h) 55% 28%)}
+.mods{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:12px}
+[aria-pressed=true]{background:var(--acc)!important;color:var(--on)!important;border-color:var(--acc)!important}
+[data-a=bust][aria-pressed=true]{background:var(--bad)!important;border-color:var(--bad)!important;color:var(--panel)!important}
+.nums small{position:absolute;top:0;right:0;font-size:13px;line-height:1;padding:4px 6px;border-radius:0 0 0 9px;background:#14231f;color:#fff}
+.foot .nx{flex:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{position:sticky;bottom:0;background:var(--panel);padding:10px 0 calc(14px + env(safe-area-inset-bottom));margin-top:4px!important}
+.acts{display:flex;gap:8px;margin-top:14px}.acts button{flex:1}
+.f7{background:var(--soft);border-radius:12px;padding:12px;margin-top:12px}
+select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;width:100%;margin-top:6px;padding:0 10px}
+.win{background:var(--acc);color:var(--on);border-radius:18px;padding:22px 18px;margin:14px 0}
+.win h2{font-size:32px;line-height:1.1;margin:0;overflow-wrap:anywhere}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600;min-height:28px}
+details ul{padding-left:20px;margin:8px 0}li{margin:4px 0}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;width:max-content;max-width:90vw;z-index:9}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<dialog id="ask" aria-labelledby="askq"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const KEY='bank-or-bust-v1', $=q=>document.querySelector(q);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const VER={base:'Flip 7',veng:'With a Vengeance'};
+let S={setup:{ver:'base',brutal:false,target:200,names:['','']},game:null,past:[]};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.setup)S=x}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const blank=()=>({n:{},m:[],bust:false,manual:null,atk:null});
+
+/* ---------- scoring ---------- */
+const count=e=>Object.values(e.n).reduce((a,b)=>a+b,0);
+const isFlip=e=>!!e&&e.manual===null&&!e.bust&&count(e)===7;
+function handScore(e,g){
+  if(!e)return 0;
+  if(e.manual!==null)return e.manual;
+  const veng=g.ver==='veng',brutal=veng&&g.brutal;
+  if(e.bust&&!brutal)return 0;
+  let s=e.bust?0:Object.entries(e.n).reduce((a,[k,c])=>a+k*c,0);
+  const flip=isFlip(e),plain=e.m.filter(x=>typeof x==='number').reduce((a,b)=>a+b,0);
+  if(veng){
+    if(!e.bust&&e.n[0]&&!flip)return 0;
+    if(e.m.includes('half'))s=Math.floor(s/2);
+    s-=plain;
+    if(!brutal)s=Math.max(0,s);
+    if(flip&&!(brutal&&e.atk))s+=15;
+  }else{
+    if(e.m.includes('dbl'))s*=2;
+    s+=plain+(flip?15:0);
+  }
+  return s;
+}
+function roundScore(r,pid,g){
+  let s=handScore(r[pid],g);
+  if(g.ver==='veng'&&g.brutal)for(const k in r)if(k!==pid&&isFlip(r[k])&&r[k].atk===pid)s-=15;
+  return s;
+}
+const total=(g,pid)=>g.rounds.reduce((a,r)=>a+roundScore(r,pid,g),0);
+function standing(g){return g.players.map(p=>({...p,t:total(g,p.id)})).sort((a,b)=>b.t-a.t)}
+function settle(g){
+  const st=standing(g),was=g.over;
+  g.over=g.rounds.length>0&&st[0].t>=g.target&&(st.length<2||st[0].t>st[1].t);
+  S.past=S.past.filter(x=>x.id!==g.id);
+  if(g.over)S.past.unshift({id:g.id,date:g.date,ver:g.ver,brutal:g.brutal,rounds:g.rounds.length,st:st.map(p=>[p.name,p.t])});
+  S.past=S.past.slice(0,50);
+  if(!g.over&&!was&&st[0].t>=g.target)toast('Tied at the top. Play another round.');
+}
+
+/* ---------- screens ---------- */
+const verName=x=>VER[x.ver]+(x.ver==='veng'&&x.brutal?' (Brutal)':'');
+function render(){
+  const f=document.activeElement&&document.activeElement.dataset.k;
+  const g=S.game;document.body.dataset.ver=g?g.ver:S.setup.ver;
+  $('#app').innerHTML=g?gameView(g):setupView();
+  if(f){const el=document.querySelector(`[data-k="${f}"]`);if(el)el.focus({preventScroll:true})}
+  save();
+}
+function setupView(){
+  const s=S.setup,v=(id,d)=>`<button role="radio" aria-checked="${s.ver===id}" data-a="ver" data-v="${id}" data-k="v${id}"><b>${VER[id]}</b><span>${d}</span></button>`;
+  return `<h1>Bank or Bust</h1><p class="dim">Score your Flip 7 night. Which box is on the table?</p>
+  <div class="vers" role="radiogroup" aria-label="Game version">${v('base','Cards 0 to 12, bonus points and ×2')}${v('veng','Cards 0 to 13, penalties and ÷2')}</div>
+  ${s.ver==='veng'?`<label class="check"><input type="checkbox" data-c="brutal" ${s.brutal?'checked':''}><span><b>Brutal Mode</b><br><span class="dim">Rounds can go negative, and a Flip 7 can take 15 from someone else.</span></span></label>`:''}
+  <h2>Players, in seating order</h2><div class="plist">${s.names.map((n,i)=>`<div class="row"><input class="grow" type="text" maxlength="20" placeholder="Player ${i+1}" aria-label="Player ${i+1} name" value="${esc(n)}" data-n="${i}" data-k="n${i}" autocomplete="off"><button class="sq" data-a="up" data-i="${i}" aria-label="Move player ${i+1} up" ${i?'':'disabled'}>↑</button><button class="sq" data-a="rm" data-i="${i}" aria-label="Remove player ${i+1}" ${s.names.length>1?'':'disabled'}>✕</button></div>`).join('')}</div>
+  <button data-a="addp">Add player</button>
+  <h2><label for="tg">Play to</label></h2><input id="tg" type="number" inputmode="numeric" min="1" value="${s.target}" style="max-width:130px">
+  <h2>More</h2>
+  <details><summary>How scoring works</summary>${s.ver==='base'?`<ul><li>Add your number cards, double them if you hold ×2, then add bonus cards.</li><li>Seven different numbers earns 15 more. The ×2 never doubles that or the bonus cards.</li><li>A bust scores 0.</li></ul>`:`<ul><li>Add your number cards, halve them (rounding down) if you hold ÷2, then subtract penalties.</li><li>A round can't drop below 0 unless Brutal Mode is on.</li><li>Seven number cards earns 15 more, after the penalties.</li><li>Holding the 0 scores nothing unless you reach seven cards.</li><li>For Lucky 13 plus another 13, tap 13 twice.</li><li>After Unlucky 7, enter the 7 and anything drawn later.</li></ul>`}</details>
+  <details><summary>Past games (${S.past.length})</summary>${S.past.length?S.past.map(p=>`<p style="margin:12px 0"><b>${esc(p.st[0][0])} won</b> <span class="dim">${new Date(p.date).toLocaleDateString()}, ${verName(p)}, ${p.rounds} round${p.rounds===1?"":"s"}</span><br>${p.st.map(x=>esc(x[0])+' '+x[1]).join(', ')}</p>`).join('')+'<button class="bad" data-a="clear">Clear past games</button>':'<p class="dim">Finished games show up here.</p>'}</details>
+  <p class="dim" style="margin-top:14px">Unofficial fan-made scorekeeper. Not affiliated with or endorsed by the makers of Flip 7. Scores stay on this device.</p>
+  <div class="bar"><div><button class="go" data-a="start">Start game</button></div></div>`;
+}
+function gameView(g){
+  const st=standing(g),top=st[0].t,done=g.players.filter(p=>g.cur[p.id]).length,dl=g.rounds.length%g.players.length;
+  const list=(g.over?st:g.players).map((p,i)=>{
+    const t=total(g,p.id),e=g.cur[p.id],hit=e||roundScore(g.cur,p.id,g)!==0,rs=roundScore(g.cur,p.id,g);
+    const lab=g.over?'':hit?(e&&e.bust&&!rs?'Bust':(rs>=0?'+':'−')+Math.abs(rs)+(isFlip(e)?' ★':'')):'Tap to score';
+    return `<button class="player" data-a="score" data-p="${p.id}" data-k="p${p.id}" ${g.over?'disabled style="opacity:1"':''}><span class="nm">${g.over?i+1+'. ':''}${esc(p.name)}${!g.over&&i===dl?'<span class="tag">Dealer</span>':''}${!g.over&&g.rounds.length&&t===top?'<span class="tag">Leading</span>':''}</span><span class="rs ${hit?(rs<0||(e&&e.bust)?'bad':'in'):''}">${lab}</span><span class="tot">${t}</span><span class="track"><i style="width:${Math.max(0,Math.min(100,t/g.target*100))}%"></i></span></button>`}).join('');
+  const hist=g.rounds.length?`<h2>Rounds</h2><p class="dim" style="margin-bottom:8px">Tap a score to fix it.</p><div class="scroll"><table><tr><th>Round</th>${g.players.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr>${g.rounds.map((r,i)=>`<tr><td>${i+1}</td>${g.players.map(p=>`<td><button data-a="fix" data-r="${i}" data-p="${p.id}" aria-label="Round ${i+1}, ${esc(p.name)}: ${roundScore(r,p.id,g)}">${roundScore(r,p.id,g)}${isFlip(r[p.id])?'★':''}</button></td>`).join('')}</tr>`).join('')}</table></div>`:'';
+  return `<div class="row"><div class="grow"><h1>${g.over?'Final scores':'Round '+(g.rounds.length+1)}</h1><p class="dim">${verName(g)}, first to ${g.target}</p></div><button data-a="quit">${g.over?'New game':'End game'}</button></div>
+  ${g.over?`<div class="win"><h2>${esc(st[0].name)} wins!</h2><p>${st[0].t} points in ${g.rounds.length} round${g.rounds.length===1?"":"s"}</p></div>`:'<div style="height:16px"></div>'}
+  ${list}${hist}
+  <div class="row" style="margin-top:14px">${g.rounds.length?'<button data-a="undo">Undo last round</button>':''}${g.over?'':'<button data-a="late">Add a player</button>'}</div>
+  <div class="bar"><div>${g.over?'<button class="go" data-a="again">Play again</button>':done<g.players.length?`<button class="go" data-a="next">Score next player (${done} of ${g.players.length} in)</button>`:'<button class="go" data-a="bank">Finish round</button>'}</div></div>`;
+}
+
+/* ---------- card art: an original monster deck, drawn in code ---------- */
+const hue=n=>[265,14,168,322,212,32,285,190,96,350,235,145,48,300][n];
+const star=(cx,cy,k,ox,oy,ix,iy)=>Array.from({length:k*2},(_,i)=>{const q=Math.PI*i/k-Math.PI/2,o=i%2===0;return (cx+(o?ox:ix)*Math.cos(q)).toFixed(1)+','+(cy+(o?oy:iy)*Math.sin(q)).toFixed(1)}).join(' ');
+const BODY=[
+  // shaggy
+  `<polygon class="art" points="${star(30,35,17,29,29,24,24)}"/>`,
+  // lopsided slug with stubby feet
+  '<path class="art" d="M10 60Q4 34 12 18Q22 3 38 8Q56 13 53 38L55 60Q50 65 45 60Q40 56 35 61Q30 65 25 60Q18 56 10 60Z"/>',
+  // horned block
+  '<path class="art" d="M8 20L5 3Q15 5 20 11H40Q45 5 55 3L52 20Q56 40 52 58Q51 62 46 62H14Q9 62 8 58Q4 40 8 20Z"/>',
+  // pear with antennae
+  '<path class="stalk" d="M22 12Q18 6 12 5M38 12Q42 6 48 5"/><circle class="art" cx="11" cy="5" r="3.5"/><circle class="art" cx="49" cy="5" r="3.5"/><path class="art" d="M30 8Q50 8 50 27Q58 40 54 53Q50 63 30 63Q10 63 6 53Q2 40 10 27Q10 8 30 8Z"/>'
+];
+// One eye per point, laid out in rows.
+const EYES=[[],[1],[2],[3],[2,2],[2,3],[3,3],[3,4],[4,4],[4,5],[5,5],[3,4,4],[4,4,4],[4,5,4]];
+function monster(n){
+  const rows=EYES[n],r=n<2?8.5:n<3?7:n<4?5.6:n<7?4.7:n<11?3.9:3.3,gap=2*r+.6,y0=24-(rows.length-1)*gap/2;
+  const eyes=rows.map((c,j)=>Array.from({length:c},(_,i)=>{const x=30+(i-(c-1)/2)*gap,y=y0+j*gap,d=((i+j+n)%3-1)*r*.25;
+    return `<circle class="eye" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/><circle class="pupil" cx="${(x+d).toFixed(1)}" cy="${(y+r*.15).toFixed(1)}" r="${(r*.48).toFixed(1)}"/>`}).join('')).join('');
+  return `<svg viewBox="0 0 60 66" aria-hidden="true">${BODY[n%4]}${eyes}<path class="mouth" d="M14 37Q30 40 46 37Q48 59 30 59Q12 59 14 37Z"/><path class="eye" d="M15.5 37.5L20 38.2L17.5 43Z M44.5 37.5L40 38.2L42.5 43Z"/><text class="say" x="30" y="48.5" font-size="19">${n}</text></svg>`;
+}
+// Helpful cards are wrapped candy, penalty cards are slime splats.
+function treat(label,slime){
+  const shape=slime?'<path class="art" d="M30 4Q38 3 41 9Q50 5 53 14Q55 20 51 24Q59 29 55 37Q53 41 49 41V51Q46 57 43 51V46Q38 50 35 47V55Q31 61 27 55V48Q21 51 17 46Q7 48 6 38Q5 32 9 29Q2 23 7 15Q12 9 19 12Q22 4 30 4Z"/>'
+    :'<path class="art" d="M14 30L2 17Q6 30 2 43ZM46 30L58 17Q54 30 58 43Z"/><circle class="art" cx="30" cy="30" r="21"/>';
+  return `<svg viewBox="0 0 60 60" aria-hidden="true">${shape}<circle class="core" cx="30" cy="${slime?28:30}" r="16"/><text x="30" y="${slime?28.5:30.5}" font-size="${label.length>2?14:17}">${label}</text></svg>`;
+}
+
+/* ---------- score sheet ---------- */
+let D=null; // {pid, r: round index or null, e: draft}
+function openSheet(pid,r=null){
+  const src=(r===null?S.game.cur:S.game.rounds[r])[pid];
+  D={pid,r,e:src?JSON.parse(JSON.stringify(src)):blank(),had:!!src};
+  sheet();if(!$('#dlg').open)$('#dlg').showModal();$('#dlg').scrollTop=0;
+}
+function sheet(){
+  const g=S.game,e=D.e,p=g.players.find(x=>x.id===D.pid),v=g.ver==='veng',c=count(e),man=e.manual!==null,nx=upNext();
+  const f=document.activeElement&&document.activeElement.dataset.k;
+  const mods=v?['half',2,4,6,8,10]:['dbl',2,4,6,8,10],lab=m=>m==='half'?'÷2':m==='dbl'?'×2':(v?'−':'+')+m;
+  const zero=v&&e.n[0]&&c<7&&!e.bust;
+  const note=man?'Typed score':e.bust?(v&&g.brutal?'Busted. Penalty cards still count.':'Busted'):isFlip(e)?'Flip 7!':zero?'The 0 wipes this hand unless it reaches seven cards':c?c+' of 7 number cards':'Tap the cards in front of this player';
+  const hs=handScore(e,g);
+  const tst=$('#toast'),keepToast=$('#dlg').contains(tst);if(keepToast)document.body.append(tst);
+  $('#dlg').innerHTML=`<div class="sheet"><div class="row"><div class="grow"><h2>${esc(p.name)}</h2><p class="dim">Round ${(D.r===null?g.rounds.length:D.r)+1}</p></div><div class="big" id="live" aria-live="polite">${hs<0?'−'+-hs:hs}</div></div>
+  <p class="sum dim">${note}</p>
+  ${man?`<label>Round score<input type="number" inputmode="${v&&g.brutal?'text':'numeric'}" id="man" step="1" value="${e.manual||''}" placeholder="0"></label>`:`
+  <div class="nums">${Array.from({length:v?14:13},(_,n)=>{const k=e.n[n]||0;return `<button data-a="num" data-v="${n}" data-k="c${n}" aria-pressed="${!!k&&!e.bust}" ${e.bust||(!k&&c>=7)?'disabled':''} style="--h:${hue(n)}" aria-label="${n}${k>1?', two cards':''}">${monster(n)}${k>1?'<small>2</small>':''}</button>`}).join('')}</div>
+  <div class="mods">${mods.map(m=>`<button data-a="mod" data-v="${m}" data-k="m${m}" aria-pressed="${e.m.includes(m)}" ${e.bust&&!(v&&g.brutal)?'disabled':''} style="--h:${v?88:330}" aria-label="${lab(m)}">${treat(lab(m),v)}</button>`).join('')}</div>
+  ${v&&g.brutal&&isFlip(e)&&g.players.length>1?`<div class="f7"><label for="atk">Flip 7 bonus</label><select id="atk"><option value="">Keep 15 points</option>${g.players.filter(x=>x.id!==p.id).map(x=>`<option value="${x.id}" ${e.atk===x.id?'selected':''}>Take 15 from ${esc(x.name)}</option>`).join('')}</select></div>`:''}`}
+  <div class="acts">${man?'':`<button data-a="bust" data-k="bust" class="${e.bust?'':'bad'}" aria-pressed="${e.bust}">Bust</button>`}<button data-a="wipe">Clear</button><button data-a="mode">${man?'Use cards':'Type score'}</button></div>
+  <div class="acts foot"><button data-a="close">Cancel</button>${nx?`<button data-a="keep">Save</button><button class="go nx" data-a="nextp" data-k="nextp">Next: ${esc(nx.name)}</button>`:'<button class="go" style="flex:2" data-a="keep">Save score</button>'}</div></div>`;
+  if(keepToast)$('#dlg').append(tst);
+  if(f){const el=$(`#dlg [data-k="${f}"]`);if(el)el.focus({preventScroll:true})}
+}
+// Next player around the table without a score this round, or null.
+function upNext(){
+  if(!D||D.r!==null)return null;
+  const g=S.game,n=g.players.length,at=g.players.findIndex(p=>p.id===D.pid);
+  for(let i=1;i<n;i++){const p=g.players[(at+i)%n];if(!g.cur[p.id])return p}
+  return null;
+}
+function keep(next){
+  const g=S.game,{pid,r,e}=D;
+  if(e.manual!==null&&e.manual<0&&!(g.ver==='veng'&&g.brutal))return toast('Scores below 0 need Brutal Mode');
+  if(!isFlip(e))e.atk=null;
+  const rd=r===null?g.cur:g.rounds[r],other=isFlip(e)&&g.players.find(p=>p.id!==pid&&isFlip(rd[p.id]));
+  rd[pid]=e;if(r!==null)settle(g);
+  if(next){
+    const typed=e.manual!==null;
+    D={pid:next.id,r:null,e:blank(),had:false};if(typed)D.e.manual=0;
+    render();sheet();$('#dlg').scrollTop=0;if(typed)$('#man').focus();
+  }else{D=null;$('#dlg').close();render()}
+  if(other)toast(`${other.name} also has a Flip 7 this round. Double-check the cards.`);
+}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;if($('#dlg').open)$('#dlg').append(t);else document.body.append(t);clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true;document.body.append(t)},3500)}
+
+/* in-app questions: browser pop-ups are blocked in some previews and home-screen apps */
+let askFn=null;
+function ask(q,ok,fn,input){
+  askFn=fn;
+  $('#ask').innerHTML=`<div class="sheet"><h2 id="askq">${q}</h2>${input?'<input type="text" id="askin" maxlength="20" aria-labelledby="askq" autocomplete="off" style="margin-top:14px">':''}<div class="acts"><button data-a="no">Cancel</button><button class="go" data-a="yes">${ok}</button></div></div>`;
+  $('#ask').showModal();if(input)$('#askin').focus();
+  return 1;
+}
+function newGame(players,cfg){S.game={id:uid(),date:Date.now(),ver:cfg.ver,brutal:cfg.ver==='veng'&&cfg.brutal,target:cfg.target,players,rounds:[],cur:{},over:false};scrollTo(0,0)}
+const A={
+  ver(d){S.setup.ver=d.v},
+  up(d){const n=S.setup.names,i=+d.i;[n[i-1],n[i]]=[n[i],n[i-1]]},
+  rm(d){S.setup.names.splice(+d.i,1)},
+  addp(){S.setup.names.push('');render();const x=document.querySelectorAll('[data-n]');x[x.length-1].focus()},
+  start(){const s=S.setup;newGame(s.names.map((n,i)=>({id:uid()+i,name:n.trim()||'Player '+(i+1)})),s)},
+  clear(){return ask('Clear all past games?','Clear',()=>{S.past=[]})},
+  score(d){openSheet(d.p);return 1}, fix(d){openSheet(d.p,+d.r);return 1},
+  next(){const g=S.game,n=g.players.length,s=g.rounds.length;for(let i=1;i<=n;i++){const p=g.players[(s+i)%n];if(!g.cur[p.id]){openSheet(p.id);break}}return 1},
+  bank(){const g=S.game;g.rounds.push(g.cur);g.cur={};settle(g);scrollTo(0,0)},
+  undo(){const g=S.game,go=()=>{g.cur=g.rounds.pop();settle(g)};if(Object.keys(g.cur).length)return ask('Undo the last round? Scores entered for the current round will be lost.','Undo round',go);go()},
+  late(){return ask('New player name (they start at 0)','Add player',n=>{if(n)S.game.players.push({id:uid(),name:n})},true)},
+  quit(){const go=()=>{S.game=null;scrollTo(0,0)};if(!S.game.over)return ask('End this game? It will not be saved to past games.','End game',go);go()},
+  no(){$('#ask').close();return 1},
+  yes(){const i=$('#askin'),f=askFn;askFn=null;const v=i?i.value.trim():'';$('#ask').close();if(f)f(v)},
+  again(){const g=S.game;newGame(g.players,g)},
+  num(d){const e=D.e,n=d.v,k=e.n[n]||0,max=S.game.ver==='veng'&&n==='13'?2:1;if(k<max&&count(e)<7)e.n[n]=k+1;else delete e.n[n];sheet();return 1},
+  mod(d){const e=D.e,m=isNaN(d.v)?d.v:+d.v;e.m=e.m.includes(m)?e.m.filter(x=>x!==m):[...e.m,m];sheet();return 1},
+  bust(){D.e.bust=!D.e.bust;sheet();return 1},
+  wipe(){const m=D.e.manual!==null;D.e=blank();if(m)D.e.manual=0;sheet();return 1},
+  mode(){D.e=D.e.manual===null?{...blank(),manual:0}:blank();sheet();const m=$('#man');if(m)m.focus();return 1},
+  close(){D=null;$('#dlg').close();return 1},
+  keep(){keep();return 1},
+  nextp(){
+    const e=D.e,empty=e.manual!==null?$('#man').value.trim()==='':!e.bust&&!count(e);
+    if(empty)toast('Nothing entered yet. Tap Save to score 0.');else keep(upNext());
+    return 1}
+};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b&&!b.disabled&&!A[b.dataset.a](b.dataset))render()});
+document.addEventListener('input',ev=>{const t=ev.target;
+  if(t.dataset.n!==undefined)S.setup.names[+t.dataset.n]=t.value;
+  else if(t.id==='tg')S.setup.target=Math.max(1,Math.floor(+t.value)||200);
+  else if(t.dataset.c==='brutal')S.setup.brutal=t.checked;
+  else if(t.id==='man'&&D){D.e.manual=Math.trunc(+t.value)||0;$('#live').textContent=D.e.manual;return}
+  else if(t.id==='atk'&&D){D.e.atk=t.value||null;sheet();return}
+  save()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='askin'){ev.preventDefault();A.yes();render()}if(ev.key==='Enter'&&ev.target.id==='man'){ev.preventDefault();if(upNext())A.nextp();else keep()}});
+$('#dlg').addEventListener('close',()=>{D=null});
+render();
+
+/* keep the screen on during a game, and work offline once hosted */
+const wake=()=>{if(navigator.wakeLock&&document.visibilityState==='visible'&&S.game)navigator.wakeLock.request('screen').catch(()=>{})};
+document.addEventListener('visibilitychange',wake);document.addEventListener('click',wake,{once:true});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

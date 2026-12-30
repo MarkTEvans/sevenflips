@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bank or Bust: family scorekeeper</title>
+<title>Seven Flips: family scorekeeper</title>
 <meta name="description" content="Unofficial scorekeeper for Flip 7 and Flip 7: With a Vengeance.">
 <meta name="theme-color" content="#0f6b4f">
 <link rel="manifest" href="manifest.webmanifest">
@@ -152,7 +152,7 @@ function render(){
 }
 function setupView(){
   const s=S.setup,v=(id,d)=>`<button role="radio" aria-checked="${s.ver===id}" data-a="ver" data-v="${id}" data-k="v${id}"><b>${VER[id]}</b><span>${d}</span></button>`;
-  return `<h1>Bank or Bust</h1><p class="dim">Score your Flip 7 night. Which box is on the table?</p>
+  return `<h1>Seven Flips</h1><p class="dim">Score your Flip 7 night. Which box is on the table?</p>
   <div class="vers" role="radiogroup" aria-label="Game version">${v('base','Cards 0 to 12, bonus points and ×2')}${v('veng','Cards 0 to 13, penalties and ÷2')}</div>
   ${s.ver==='veng'?`<label class="check"><input type="checkbox" data-c="brutal" ${s.brutal?'checked':''}><span><b>Brutal Mode</b><br><span class="dim">Rounds can go negative, and a Flip 7 can take 15 from someone else.</span></span></label>`:''}
   <h2>Players, in seating order</h2><div class="plist">${s.names.map((n,i)=>`<div class="row"><input class="grow" type="text" maxlength="20" placeholder="Player ${i+1}" aria-label="Player ${i+1} name" value="${esc(n)}" data-n="${i}" data-k="n${i}" autocomplete="off"><button class="sq" data-a="up" data-i="${i}" aria-label="Move player ${i+1} up" ${i?'':'disabled'}>↑</button><button class="sq" data-a="rm" data-i="${i}" aria-label="Remove player ${i+1}" ${s.names.length>1?'':'disabled'}>✕</button></div>`).join('')}</div>
